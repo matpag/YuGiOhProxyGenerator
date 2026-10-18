@@ -19,7 +19,7 @@ const fs=require('node:fs/promises'),assert=require('node:assert/strict');
    assert.match(await page.locator('.rf-brand').innerText(),/retroformats\./);
    assert.equal(await page.locator('.rf-brand__product').innerText(),'Proxy Generator');
    assert.equal(await page.locator('.rf-suite-nav a').count(),5);
-   assert.equal(await page.locator('.rf-suite-nav [aria-current=page]').getAttribute('href'),'https://retroformats.com/proxy/');
+   const suiteLink=new URL(await page.locator('.rf-suite-nav [aria-current=page]').getAttribute('href'));assert.equal(suiteLink.origin+suiteLink.pathname,'https://retroformats.com/proxy/');assert.equal(suiteLink.searchParams.get('ui_lang'),expected);
    for(const key of ['heroTitle','heroDescription','suiteTools','skipToWorkspace'])
     assert.equal(await page.locator('[data-i18n='+key+']').innerText(),messages[expected][key]);
    assert.equal(await page.locator('#language').inputValue(),'en','Print must default to English regardless of browser UI language');

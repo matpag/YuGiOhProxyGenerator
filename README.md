@@ -8,7 +8,7 @@ Create printable Yu-Gi-Oh! proxy cards in English, Italian, German or French fro
 
 - Import `.ydk` or `.txt` decklists, or enter cards manually.
 - Choose English, Italian, German or French card text.
-- Switch the interface between Italian, English, German, Spanish and French using the flags. The first visit uses your browser language; subsequent visits remember your choice.
+- Switch the interface between Italian, English, German, Spanish and French using the flags. A valid `ui_lang` URL parameter takes priority, followed by the shared `retroformats-ui-language` preference, the legacy `proxy-ui-language` preference, then your browser language (EN fallback). Manual choices update the URL and suite links while preserving other parameters and fragments. The interface also works when browser storage is denied.
 - Review a compact card grid or a paginated print-sheet preview, with card zoom.
 - Edit card text and artwork with a live preview and fields tailored to the card type.
 - Choose Slifer, Obelisk or Ra frame colors for regular Normal and Effect monsters in the editor.

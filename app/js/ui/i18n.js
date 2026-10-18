@@ -6,6 +6,19 @@ let messages={},languageProvider=()=> 'en';
 export function detectUiLanguage(preferences=[]){
  return preferences.map(value=>String(value).toLowerCase().split(/[-_]/)[0]).find(value=>UI_LANGUAGES.includes(value))||'en';
 }
+export function resolveUiLanguage({requested,saved,legacy,preferences=[]}={}){
+ return [requested,saved,legacy].find(value=>UI_LANGUAGES.includes(value))||detectUiLanguage(preferences);
+}
+export function withUiLanguage(href,language,base){
+ if(!UI_LANGUAGES.includes(language))return href;
+ const url=new URL(href,base);url.searchParams.set('ui_lang',language);return url.href;
+}
+function updateSuiteLinks(language){
+ document.querySelectorAll('.rf-brand,.rf-suite-nav a').forEach(link=>{
+  if(!link.dataset.languageBaseHref)link.dataset.languageBaseHref=link.getAttribute('href');
+  link.href=withUiLanguage(link.dataset.languageBaseHref,language,document.baseURI);
+ });
+}
 export const getUiLanguage=()=>languageProvider();
 export function t(key,params={}){
  const language=getUiLanguage();
@@ -16,7 +29,10 @@ export function refreshFileLabels(){
   const input=document.getElementById(element.dataset.fileName);element.textContent=input.files[0]?.name||t('noFile');
  });
 }
-export function persistUiLanguage(language){try{localStorage.setItem('proxy-ui-language',language);}catch{}}
+export function persistUiLanguage(language){
+ if(!UI_LANGUAGES.includes(language))return;
+ try{localStorage.setItem('retroformats-ui-language',language);localStorage.setItem('proxy-ui-language',language);}catch{}
+}
 export function applyUiLanguage(language,{persist=true}={}){
  if(!UI_LANGUAGES.includes(language))return;
  document.documentElement.lang=language;
@@ -31,14 +47,17 @@ export function applyUiLanguage(language,{persist=true}={}){
   button.setAttribute('aria-pressed',String(button.dataset.uiLanguage===language));
   button.title=t('uiLanguage')+': '+nativeNames[button.dataset.uiLanguage];button.setAttribute('aria-label',button.title);
  });
- if(persist)persistUiLanguage(language);refreshFileLabels();
+ if(persist)persistUiLanguage(language);updateSuiteLinks(language);refreshFileLabels();
 }
 export async function initUi({getLanguage,onChange}){
  const response=await fetch(appUrl('dictionaries/ui.json'));if(!response.ok)throw appError('error.uiTranslations','Interface translations unavailable');
  ({messages}=await response.json());languageProvider=getLanguage;
- let saved;try{saved=localStorage.getItem('proxy-ui-language');}catch{}
- const language=UI_LANGUAGES.includes(saved)?saved:detectUiLanguage(navigator.languages?.length?navigator.languages:[navigator.language]);
- document.querySelectorAll('[data-ui-language]').forEach(button=>button.addEventListener('click',()=>onChange(button.dataset.uiLanguage)));
+ let saved,legacy;try{saved=localStorage.getItem('retroformats-ui-language');legacy=localStorage.getItem('proxy-ui-language');}catch{}
+ const language=resolveUiLanguage({requested:new URL(location.href).searchParams.get('ui_lang'),saved,legacy,preferences:navigator.languages?.length?navigator.languages:[navigator.language]});
+ document.querySelectorAll('[data-ui-language]').forEach(button=>button.addEventListener('click',()=>{
+  const next=button.dataset.uiLanguage;onChange(next);
+  const url=new URL(location.href);url.searchParams.set('ui_lang',next);history.replaceState(null,'',url.pathname+url.search+url.hash);
+ }));
  document.querySelectorAll('[data-file-input]').forEach(button=>{
   const input=document.getElementById(button.dataset.fileInput);
   button.addEventListener('click',()=>input.click());input.addEventListener('change',refreshFileLabels);
