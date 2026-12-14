@@ -13,7 +13,9 @@ export function pageLayout(settings) {
 }
 export async function createPdf(items,settings){
   const layout=pageLayout(settings);
-  const doc=new window.PDFDocument({size:layout.size,margin:0,autoFirstPage:true});
+  const doc=new window.PDFDocument({pdfVersion:'1.6',size:layout.size,margin:0,autoFirstPage:true});
+  // The chosen card scale is already in the layout. Ask viewers to print the page at 100%.
+  doc._root.data.ViewerPreferences={PrintScaling:'None'};
   const stream=doc.pipe(window.blobStream());
   const result=new Promise((resolve,reject)=>{stream.on('finish',()=>resolve(stream.toBlob('application/pdf')));stream.on('error',reject);doc.on('error',reject);});
   let index=0;

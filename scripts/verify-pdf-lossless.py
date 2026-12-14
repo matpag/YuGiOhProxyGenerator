@@ -5,7 +5,7 @@ import hashlib
 import json
 from PIL import Image
 from pypdf import PdfReader
-from pypdf.generic import ContentStream
+from pypdf.generic import ContentStream, NameObject
 
 DIRECTORY = Path('docs/validation/pdf-lossless')
 
@@ -54,6 +54,10 @@ def verify():
     for source in sorted(DIRECTORY.glob('*-before.pdf')):
         target = source.with_name(source.name.replace('-before.pdf', '-after.pdf'))
         before, after = PdfReader(source), PdfReader(target)
+        # A PDF name (not a text string) requests actual-size printing in compatible viewers.
+        scaling = after.trailer['/Root']['/ViewerPreferences']['/PrintScaling']
+        assert isinstance(scaling, NameObject) and scaling == '/None', (target, scaling)
+        assert after.pdf_header >= '%PDF-1.6', target
         old_pages, new_pages = placements(before), placements(after)
         assert len(old_pages) == len(new_pages)
         old_objects, new_objects = set(), set()
