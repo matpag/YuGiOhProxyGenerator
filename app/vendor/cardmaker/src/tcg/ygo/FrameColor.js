@@ -1,11 +1,12 @@
 define([], function FrameColor() {
-    // Spell and Synchro retain their digital brightness calibration.
-    var brightness = { Spell: 0.958, Synchro: 0.969 };
     return {
         filter: function(layout, pendulum) {
-            // Print calibration on the original Trap frame at 100% brightness.
-            if (!pendulum && layout === "Trap") return "saturate(1.35)";
-            return !pendulum && brightness[layout] ? "brightness(" + brightness[layout] + ")" : null;
+            if (pendulum) return null;
+            // Spell print sample E: rotate first, then brighten at native saturation.
+            if (layout === "Spell") return "hue-rotate(-12deg) brightness(1.15)";
+            if (layout === "Trap") return "saturate(1.35)";
+            if (layout === "Synchro") return "brightness(0.969)";
+            return null;
         },
         // Colored background only. Keep the outer stone border, artwork border
         // and description panel untouched. Coordinates use the Nexus canvas.

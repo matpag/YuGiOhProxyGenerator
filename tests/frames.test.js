@@ -47,13 +47,13 @@ test('Native frame assets and editable SVG sources match their recorded hashes',
  for(const asset of manifest.assets){assert.equal(hash(asset.file),asset.sha256);assert.equal(hash(asset.sourceFile),asset.sourceSha256);}
 });
 
-test('Only the regular Trap frame uses 135% saturation at native brightness',()=>{
+test('Regular Spell frames match print sample E and other frames keep their calibrations',()=>{
  let frameColor;
  vm.runInNewContext(fs.readFileSync('app/vendor/cardmaker/src/tcg/ygo/FrameColor.js','utf8'),{
   define:(_,factory)=>{frameColor=factory();}
  });
  assert.equal(frameColor.filter('Trap',false),'saturate(1.35)');
- assert.equal(frameColor.filter('Spell',false),'brightness(0.958)');
+ assert.equal(frameColor.filter('Spell',false),'hue-rotate(-12deg) brightness(1.15)');
  assert.equal(frameColor.filter('Synchro',false),'brightness(0.969)');
  for(const layout of ['Trap','Spell','Synchro'])assert.equal(frameColor.filter(layout,true),null);
  for(const layout of ['Normal','Effect','Fusion','Ritual','Xyz','Link','Slifer','Obelisk','Ra'])
